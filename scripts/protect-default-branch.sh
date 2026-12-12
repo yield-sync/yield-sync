@@ -40,11 +40,11 @@ REPOS=(
 	yield-sync/v1-emp-frontend
 	yield-sync/v1-vaults
 	yield-sync/v1-vaults-frontend
-)
-
-UNPROTECTED_REPOS=(
 	yield-sync/yield-sync
 )
+
+# Add a repo here to strip the ruleset from it. Empty for now: every repo is protected.
+UNPROTECTED_REPOS=()
 
 RULESET_NAME="Protect default branch"
 
@@ -96,7 +96,7 @@ for repo in "${REPOS[@]}"; do
 	fi
 done
 
-for repo in "${UNPROTECTED_REPOS[@]}"; do
+for repo in ${UNPROTECTED_REPOS[@]+"${UNPROTECTED_REPOS[@]}"}; do
 	if ! existing=$(gh api "repos/$repo/rulesets" --jq ".[] | select(.name == \"$RULESET_NAME\") | .id" 2> /dev/null); then
 		echo "FAILED: $repo (couldn't read rulesets)"
 		continue
