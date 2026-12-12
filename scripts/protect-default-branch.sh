@@ -13,6 +13,9 @@
 # Repos that already have the ruleset get it updated to match this file, so it's safe to run again after changing the
 # rules or adding repos to the list.
 #
+# Repos in UNPROTECTED_REPOS get the ruleset removed if they have it, leaving the default branch open to anyone with
+# write access (including Claude).
+#
 # Usage:
 #   ./scripts/protect-default-branch.sh
 #
@@ -37,6 +40,9 @@ REPOS=(
 	yield-sync/v1-emp-frontend
 	yield-sync/v1-vaults
 	yield-sync/v1-vaults-frontend
+)
+
+UNPROTECTED_REPOS=(
 	yield-sync/yield-sync
 )
 
@@ -87,5 +93,23 @@ for repo in "${REPOS[@]}"; do
 		echo "done:   $repo"
 	else
 		echo "FAILED: $repo"
+	fi
+done
+
+for repo in "${UNPROTECTED_REPOS[@]}"; do
+	if ! existing=$(gh api "repos/$repo/rulesets" --jq ".[] | select(.name == \"$RULESET_NAME\") | .id" 2> /dev/null); then
+		echo "FAILED: $repo (couldn't read rulesets)"
+		continue
+	fi
+
+	if [[ -z "$existing" ]]; then
+		echo "open:   $repo (no ruleset)"
+		continue
+	fi
+
+	if gh api "repos/$repo/rulesets/$existing" --method DELETE > /dev/null; then
+		echo "remove: $repo (ruleset removed)"
+	else
+		echo "FAILED: $repo (couldn't remove ruleset)"
 	fi
 done
