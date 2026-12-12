@@ -15,6 +15,9 @@ Adds a "Protect default branch" ruleset to every repo listed in the `REPOS` arra
 
 Repos that already have the ruleset get it updated to match the script.
 
+Repos in the `UNPROTECTED_REPOS` array get the ruleset removed if they have it, so anyone with write access can push and
+merge into their default branch. This repo (`yield-sync/yield-sync`) is in that list.
+
 Needs the [GitHub CLI](https://cli.github.com/) logged in as an admin of the repos.
 
 ```sh
