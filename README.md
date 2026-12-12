@@ -6,9 +6,14 @@ Org-wide tooling for Yield Sync repos.
 
 ### `scripts/protect-default-branch.sh`
 
-Adds a "Protect default branch" ruleset to every repo listed in the `REPOS` array at the top of the script: changes
-must come in through a pull request (no approvals needed, so you can merge your own), force pushes are blocked, and the
-default branch can't be deleted. Repos that already have the ruleset are skipped.
+Adds a "Protect default branch" ruleset to every repo listed in the `REPOS` array at the top of the script:
+
+- Nobody can push directly to the default branch, admins included.
+- Changes must come in through a pull request (no approvals needed).
+- Only repo admins can merge pull requests into the default branch.
+- Force pushes are blocked, and the default branch can't be deleted.
+
+Repos that already have the ruleset get it updated to match the script.
 
 Needs the [GitHub CLI](https://cli.github.com/) logged in as an admin of the repos.
 

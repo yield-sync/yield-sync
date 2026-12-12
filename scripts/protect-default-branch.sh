@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
 #
 # Adds a "Protect default branch" ruleset to every repo in REPOS below:
-#   - changes to the default branch must come in through a pull request (0 approvals needed)
+#   - nobody can push directly to the default branch
+#   - changes must come in through a pull request (0 approvals needed)
+#   - only repo admins can merge those pull requests; everyone else is blocked by the "update" rule
 #   - force pushes are blocked
 #   - the default branch can't be deleted
 #
-# Repos that already have the ruleset are skipped, so it's safe to run again after adding repos to the list.
+# Admins bypass the rules only when merging a pull request ("bypass_mode": "pull_request"), so direct pushes stay
+# blocked for admins too.
+#
+# Repos that already have the ruleset get it updated to match this file, so it's safe to run again after changing the
+# rules or adding repos to the list.
 #
 # Usage:
 #   ./scripts/protect-default-branch.sh
@@ -43,7 +49,11 @@ RULESET_JSON='{
 	"target": "branch",
 	"enforcement": "active",
 	"conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+	"bypass_actors": [
+		{"actor_type": "RepositoryRole", "actor_id": 5, "bypass_mode": "pull_request"}
+	],
 	"rules": [
+		{"type": "update"},
 		{"type": "deletion"},
 		{"type": "non_fast_forward"},
 		{
@@ -66,7 +76,12 @@ for repo in "${REPOS[@]}"; do
 	fi
 
 	if [[ -n "$existing" ]]; then
-		echo "skip:   $repo (ruleset already exists)"
+		if echo "$RULESET_JSON" | gh api "repos/$repo/rulesets/$existing" --method PUT --input - > /dev/null; then
+			echo "update: $repo"
+		else
+			echo "FAILED: $repo (couldn't update existing ruleset)"
+		fi
+
 		continue
 	fi
 
