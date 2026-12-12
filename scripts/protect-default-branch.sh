@@ -28,11 +28,9 @@ REPOS=(
 	yield-sync/erc20-eth-value-provider
 	yield-sync/erc20-handler
 	yield-sync/frontend
-	yield-sync/fsp-audit-killers
 	yield-sync/governance
 	yield-sync/sdk
 	yield-sync/server
-	yield-sync/server-v2
 	yield-sync/specifications
 	yield-sync/utility
 	yield-sync/v1-emp
