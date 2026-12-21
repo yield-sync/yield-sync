@@ -4,7 +4,7 @@ Org-wide tooling for Yield Sync repos.
 
 ## Scripts
 
-### `scripts/protect-default-branch.sh`
+### `protect-default-branch.sh`
 
 Adds a "Protect default branch" ruleset to every repo listed in the `REPOS` array at the top of the script:
 
@@ -21,23 +21,22 @@ merge into their default branch. The list is empty right now, so every repo, thi
 Needs the [GitHub CLI](https://cli.github.com/) logged in as an admin of the repos.
 
 ```sh
-./scripts/protect-default-branch.sh
+./protect-default-branch.sh
 ```
 
 To protect a new repo, add it to `REPOS` and run the script again.
 
-### `scripts/clone-all.sh`
+### `clone-all.sh`
 
 Clones the six service repos and the frontend into this repo, each in its own folder. Repos already there are skipped,
 so it's safe to run again. It clones with the same URL style (SSH or HTTPS) as this repo.
 
 ```sh
-./scripts/clone-all.sh
+./clone-all.sh
 ```
 
 ```
 yield-sync/
-├── scripts/
 ├── server/
 ├── service-asset/
 ├── service-security/
@@ -45,6 +44,8 @@ yield-sync/
 ├── service-candle/
 ├── service-portfolio/
 ├── frontend/
+├── clone-all.sh
+├── protect-default-branch.sh
 └── run-local.sh
 ```
 
@@ -54,7 +55,7 @@ its own branch: open it in your editor, branch, push and open PRs there.
 Already have clones somewhere else? Move them in instead of cloning again, so their `.env` files come along:
 `mv ../server .` and so on.
 
-To add a repo, add it to `REPOS` in `scripts/clone-all.sh` and to `.gitignore`.
+To add a repo, add it to `REPOS` in `clone-all.sh` and to `.gitignore`.
 
 ### `run-local.sh`
 
