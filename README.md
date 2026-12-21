@@ -28,8 +28,8 @@ To protect a new repo, add it to `REPOS` and run the script again.
 
 ### `scripts/clone-all.sh`
 
-Clones the six service repos into this repo, each in its own folder. Repos already there are skipped, so it's safe to
-run again. It clones with the same URL style (SSH or HTTPS) as this repo.
+Clones the six service repos and the frontend into this repo, each in its own folder. Repos already there are skipped,
+so it's safe to run again. It clones with the same URL style (SSH or HTTPS) as this repo.
 
 ```sh
 ./scripts/clone-all.sh
@@ -43,7 +43,9 @@ yield-sync/
 ├── service-security/
 ├── service-cryptocurrency/
 ├── service-candle/
-└── service-portfolio/
+├── service-portfolio/
+├── frontend/
+└── run-local.sh
 ```
 
 This repo ignores those folders (`.gitignore`), so they never show up in its `git status`. Each one is a normal repo on
@@ -52,9 +54,9 @@ its own branch: open it in your editor, branch, push and open PRs there.
 Already have clones somewhere else? Move them in instead of cloning again, so their `.env` files come along:
 `mv ../server .` and so on.
 
-To add a service, add it to `REPOS` in `scripts/clone-all.sh` and to `.gitignore`.
+To add a repo, add it to `REPOS` in `scripts/clone-all.sh` and to `.gitignore`.
 
-### `scripts/run-local.sh`
+### `run-local.sh`
 
 Runs all six services on your machine in one tmux session:
 
@@ -68,14 +70,14 @@ Runs all six services on your machine in one tmux session:
 Each service needs its own `.env` in its folder. Then:
 
 ```sh
-./scripts/run-local.sh           # build each service one at a time, then open the tmux session
-./scripts/run-local.sh kill      # stop them all
+./run-local.sh           # build each service one at a time, then open the tmux session
+./run-local.sh kill      # stop them all
 ```
 
 - It starts them in deploy order: server first, then each service waits until the one before it answers, since it
   needs that service's tables. So it works on an empty database too.
 - It builds the services one at a time before starting anything, because several Rust builds at once can run a laptop
-  out of memory. On a weak machine, also cap the cores: `CARGO_BUILD_JOBS=2 ./scripts/run-local.sh`.
+  out of memory. On a weak machine, also cap the cores: `CARGO_BUILD_JOBS=2 ./run-local.sh`.
 - The health line shows UP or DOWN for each service's local port (8080–8085). It drops the "service-" from the names
   if the window is too narrow for the full line.
 - Running it again while the session is up just reattaches.
