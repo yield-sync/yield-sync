@@ -4,7 +4,7 @@ set -euo pipefail
 SESSION="yield-sync"
 SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
 # The services are cloned inside this repo (scripts/clone-all.sh)
-ROOT="${YIELD_SYNC_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+ROOT="${YIELD_SYNC_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 COMMAND="${YIELD_SYNC_COMMAND:-cargo run}"
 
 # Deploy order, with each service's local port. Each one starts once the one before it answers, since it needs that

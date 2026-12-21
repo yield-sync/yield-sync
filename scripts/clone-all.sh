@@ -11,6 +11,7 @@ REPOS=(
 	service-cryptocurrency
 	service-candle
 	service-portfolio
+	frontend
 )
 
 # Same URL style (SSH or HTTPS) as this repo: git@github.com:yield-sync/yield-sync.git -> git@github.com:yield-sync
