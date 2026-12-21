@@ -3,7 +3,8 @@ set -euo pipefail
 
 SESSION="yield-sync"
 SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
-ROOT="${YIELD_SYNC_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+# The services are cloned inside this repo (scripts/clone-all.sh)
+ROOT="${YIELD_SYNC_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 COMMAND="${YIELD_SYNC_COMMAND:-cargo run}"
 
 # Deploy order, with each service's local port. Each one starts once the one before it answers, since it needs that
@@ -82,8 +83,8 @@ if ! tmux has-session -t "$SESSION" 2>/dev/null; then
 	for service in "${SERVICES[@]}"; do
 		name="${service%%:*}"
 
-		if [[ ! -d "$ROOT/$name" ]]; then
-			echo "Missing repo: $ROOT/$name (set YIELD_SYNC_ROOT to the folder holding your repos)" >&2
+		if [[ ! -f "$ROOT/$name/Cargo.toml" ]]; then
+			echo "Missing $ROOT/$name. Run: ./scripts/clone-all.sh" >&2
 			exit 1
 		fi
 	done
