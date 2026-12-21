@@ -28,8 +28,8 @@ To protect a new repo, add it to `REPOS` and run the script again.
 
 ### `scripts/clone-all.sh`
 
-Clones the six service repos and the frontend into this repo, each in its own folder. Repos already there are skipped, so it's safe to
-run again. It clones with the same URL style (SSH or HTTPS) as this repo.
+Clones the six service repos and the frontend into this repo, each in its own folder. Repos already there are skipped,
+so it's safe to run again. It clones with the same URL style (SSH or HTTPS) as this repo.
 
 ```sh
 ./scripts/clone-all.sh
