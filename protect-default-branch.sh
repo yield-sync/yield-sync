@@ -17,7 +17,7 @@
 # write access (including Claude).
 #
 # Usage:
-#   ./scripts/protect-default-branch.sh
+#   ./protect-default-branch.sh
 #
 # Requires the GitHub CLI (gh), logged in as someone with admin rights on the repos.
 
