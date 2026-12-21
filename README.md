@@ -28,7 +28,7 @@ To protect a new repo, add it to `REPOS` and run the script again.
 
 ### `scripts/clone-all.sh`
 
-Clones the six service repos into this repo, each in its own folder. Repos already there are skipped, so it's safe to
+Clones the six service repos and the frontend into this repo, each in its own folder. Repos already there are skipped, so it's safe to
 run again. It clones with the same URL style (SSH or HTTPS) as this repo.
 
 ```sh
@@ -43,7 +43,8 @@ yield-sync/
 ├── service-security/
 ├── service-cryptocurrency/
 ├── service-candle/
-└── service-portfolio/
+├── service-portfolio/
+└── frontend/
 ```
 
 This repo ignores those folders (`.gitignore`), so they never show up in its `git status`. Each one is a normal repo on
@@ -52,7 +53,7 @@ its own branch: open it in your editor, branch, push and open PRs there.
 Already have clones somewhere else? Move them in instead of cloning again, so their `.env` files come along:
 `mv ../server .` and so on.
 
-To add a service, add it to `REPOS` in `scripts/clone-all.sh` and to `.gitignore`.
+To add a repo, add it to `REPOS` in `scripts/clone-all.sh` and to `.gitignore`.
 
 ### `scripts/run-local.sh`
 
