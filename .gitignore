@@ -1,0 +1,8 @@
+# The service repos, cloned here by scripts/clone-all.sh. Each is its own repo.
+/frontend/
+/server/
+/service-asset/
+/service-security/
+/service-cryptocurrency/
+/service-candle/
+/service-portfolio/
