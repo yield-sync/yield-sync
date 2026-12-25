@@ -59,13 +59,14 @@ To add a repo, add it to `REPOS` in `clone-all.sh` and to `.gitignore`.
 
 ### `run-local.sh`
 
-Runs all six services on your machine in one tmux session:
+Runs all six services and the frontend on your machine in one tmux session:
 
 ```
 | health: one line, refreshed every 10 seconds         |
 | server           | service-asset          |
 | service-security | service-cryptocurrency |
 | service-candle   | service-portfolio      |
+| frontend                                  |
 ```
 
 Each service needs its own `.env` in its folder. Then:
@@ -80,9 +81,11 @@ Each service needs its own `.env` in its folder. Then:
   an empty database too.
 - It builds the services one at a time before starting anything, because several Rust builds at once can run a laptop
   out of memory. On a weak machine, also cap the cores: `CARGO_BUILD_JOBS=2 ./run-local.sh`.
-- The health line shows UP or DOWN for each service's local port (8080–8085). It drops the "service-" from the names
+- The frontend starts right away at http://localhost:5173 and talks to the local server. Its packages are installed
+  first (`npm install`).
+- The health line shows UP or DOWN for each local port (8080–8085, and 5173 for the frontend). It drops the "service-" from the names
   if the window is too narrow for the full line.
 - Running it again while the session is up just reattaches.
 - Ctrl-C in a pane stops that one service and leaves a shell; up-arrow + Enter restarts it.
 - It runs the services cloned in this repo. To run copies somewhere else, set `YIELD_SYNC_ROOT=/path/to/folder`.
-- Needs `tmux` and `curl`.
+- Needs `tmux`, `curl`, Node.js and `npm`.
