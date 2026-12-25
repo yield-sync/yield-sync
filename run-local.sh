@@ -7,8 +7,7 @@ SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[
 ROOT="${YIELD_SYNC_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 COMMAND="${YIELD_SYNC_COMMAND:-cargo run}"
 
-# Deploy order, with each service's local port. Each one starts once the one before it answers, since it needs that
-# service's tables.
+# Deploy order, with each service's local port
 SERVICES=(
 	server:8080
 	service-asset:8081
@@ -16,6 +15,15 @@ SERVICES=(
 	service-cryptocurrency:8083
 	service-candle:8084
 	service-portfolio:8085
+)
+
+# The port each service waits on before it starts. server waits on nothing. Portfolio doesn't need candle.
+declare -A WAITS_FOR=(
+	[service-asset]=8080
+	[service-security]=8081
+	[service-cryptocurrency]=8082
+	[service-candle]=8083
+	[service-portfolio]=8083
 )
 
 if [[ "${1:-}" == "kill" ]]; then
@@ -98,26 +106,18 @@ if ! tmux has-session -t "$SESSION" 2>/dev/null; then
 		fi
 	done
 
-	# Sends a service's command to its pane: the first service starts right away, every other one waits for the one
-	# before it
+	# Sends a service's command to its pane, after waiting for the service it depends on
 	start_in_pane()
 	{
-		local pane_id=$1 name=$2 previous_port=""
-
-		for service in "${SERVICES[@]}"; do
-			if [[ "${service%%:*}" == "$name" ]]; then
-				break
-			fi
-
-			previous_port="${service##*:}"
-		done
+		local pane_id=$1 name=$2
+		local wait_port="${WAITS_FOR[$name]:-}"
 
 		tmux select-pane -t "$pane_id" -T "$name"
 
-		if [[ -z "$previous_port" ]]; then
+		if [[ -z "$wait_port" ]]; then
 			tmux send-keys -t "$pane_id" "$COMMAND" Enter
 		else
-			tmux send-keys -t "$pane_id" "'$SCRIPT' wait $previous_port && $COMMAND" Enter
+			tmux send-keys -t "$pane_id" "'$SCRIPT' wait $wait_port && $COMMAND" Enter
 		fi
 	}
 

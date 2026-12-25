@@ -75,8 +75,9 @@ Each service needs its own `.env` in its folder. Then:
 ./run-local.sh kill      # stop them all
 ```
 
-- It starts them in deploy order: server first, then each service waits until the one before it answers, since it
-  needs that service's tables. So it works on an empty database too.
+- It starts them in deploy order: server first, then each service waits until the one before it answers. The
+  exception is portfolio, which waits for cryptocurrency instead of candle, so those two start together. It works on
+  an empty database too.
 - It builds the services one at a time before starting anything, because several Rust builds at once can run a laptop
   out of memory. On a weak machine, also cap the cores: `CARGO_BUILD_JOBS=2 ./run-local.sh`.
 - The health line shows UP or DOWN for each service's local port (8080–8085). It drops the "service-" from the names
