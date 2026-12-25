@@ -83,8 +83,8 @@ Each service needs its own `.env` in its folder. Then:
   out of memory. On a weak machine, also cap the cores: `CARGO_BUILD_JOBS=2 ./run-local.sh`.
 - The frontend starts right away at http://localhost:5173 and talks to the local server. Its packages are installed
   first (`npm install`).
-- The health line shows UP or DOWN for each local port (8080–8085, and 5173 for the frontend). It drops the "service-" from the names
-  if the window is too narrow for the full line.
+- The health line shows UP or DOWN for each local port (8080–8085, and 5173 for the frontend). It drops the "service-" from
+  the names if the window is too narrow for the full line.
 - Running it again while the session is up just reattaches.
 - Ctrl-C in a pane stops that one service and leaves a shell; up-arrow + Enter restarts it.
 - It runs the services cloned in this repo. To run copies somewhere else, set `YIELD_SYNC_ROOT=/path/to/folder`.
