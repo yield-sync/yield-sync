@@ -7,6 +7,9 @@ SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[
 ROOT="${YIELD_SYNC_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 COMMAND="${YIELD_SYNC_COMMAND:-cargo run}"
 
+# The frontend's Vite dev server
+FRONTEND_PORT=5173
+
 # Deploy order, with each service's local port
 SERVICES=(
 	server:8080
@@ -41,15 +44,16 @@ if [[ "${1:-}" == "wait" ]]; then
 	exit 0
 fi
 
-# tmux runs this when the window resizes: health back to one line, the three rows of services the same height
+# tmux runs this when the window resizes: health back to one line, the four rows below it the same height
 if [[ "${1:-}" == "layout" ]]; then
 	tmux resize-pane -t "$2" -y 1
 
 	height=$(tmux display-message -p -t "$2" "#{window_height}")
-	row=$(( (height - 4) / 3 ))
+	row=$(( (height - 5) / 4 ))
 
 	tmux resize-pane -t "$3" -y "$row"
 	tmux resize-pane -t "$4" -y "$row"
+	tmux resize-pane -t "$5" -y "$row"
 	exit 0
 fi
 
@@ -61,7 +65,7 @@ if [[ "${1:-}" == "health" ]]; then
 		short_line="$line"
 		plain_length=${#line}
 
-		for service in "${SERVICES[@]}"; do
+		for service in "${SERVICES[@]}" "frontend:$FRONTEND_PORT"; do
 			name="${service%%:*}"
 			port="${service##*:}"
 			code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 2 "http://localhost:$port/" || true)
@@ -97,6 +101,11 @@ if ! tmux has-session -t "$SESSION" 2>/dev/null; then
 		fi
 	done
 
+	if [[ ! -f "$ROOT/frontend/package.json" ]]; then
+		echo "Missing $ROOT/frontend. Run: ./clone-all.sh" >&2
+		exit 1
+	fi
+
 	for service in "${SERVICES[@]}"; do
 		name="${service%%:*}"
 
@@ -105,6 +114,10 @@ if ! tmux has-session -t "$SESSION" 2>/dev/null; then
 			(cd "$ROOT/$name" && cargo build) || { echo "Build failed: $name" >&2; exit 1; }
 		fi
 	done
+
+	# --no-save leaves package-lock.json as it is
+	echo "==> Installing frontend"
+	(cd "$ROOT/frontend" && npm install --no-save) || { echo "Install failed: frontend" >&2; exit 1; }
 
 	# Sends a service's command to its pane, after waiting for the service it depends on
 	start_in_pane()
@@ -122,10 +135,11 @@ if ! tmux has-session -t "$SESSION" 2>/dev/null; then
 	}
 
 	# A one-line health strip across the top, then the services in deploy order, left to right, top to bottom:
-	# | health                                     |
+	# | health                                    |
 	# | server           | service-asset          |
 	# | service-security | service-cryptocurrency |
 	# | service-candle   | service-portfolio      |
+	# | frontend                                  |
 	# Built at the terminal's real size, so tmux doesn't stretch the panes unevenly on attach.
 	columns=$(tput cols 2>/dev/null || echo 160)
 	lines=$(tput lines 2>/dev/null || echo 45)
@@ -136,13 +150,14 @@ if ! tmux has-session -t "$SESSION" 2>/dev/null; then
 
 	# Rows first, then each row split in half, so both columns share the row heights
 	health=$(tmux split-window -v -b -l 1 -t "$server" -c "$ROOT" -P -F "#{pane_id}")
-	security=$(tmux split-window -v -l 67% -t "$server" -c "$ROOT/service-security" -P -F "#{pane_id}")
-	candle=$(tmux split-window -v -l 50% -t "$security" -c "$ROOT/service-candle" -P -F "#{pane_id}")
+	security=$(tmux split-window -v -l 75% -t "$server" -c "$ROOT/service-security" -P -F "#{pane_id}")
+	candle=$(tmux split-window -v -l 67% -t "$security" -c "$ROOT/service-candle" -P -F "#{pane_id}")
+	frontend=$(tmux split-window -v -l 50% -t "$candle" -c "$ROOT/frontend" -P -F "#{pane_id}")
 	asset=$(tmux split-window -h -t "$server" -c "$ROOT/service-asset" -P -F "#{pane_id}")
 	cryptocurrency=$(tmux split-window -h -t "$security" -c "$ROOT/service-cryptocurrency" -P -F "#{pane_id}")
 	portfolio=$(tmux split-window -h -t "$candle" -c "$ROOT/service-portfolio" -P -F "#{pane_id}")
 
-	tmux set-hook -t "$SESSION" window-resized "run-shell \"'$SCRIPT' layout $health $server $security\""
+	tmux set-hook -t "$SESSION" window-resized "run-shell \"'$SCRIPT' layout $health $server $security $candle\""
 
 	start_in_pane "$server" server
 	start_in_pane "$asset" service-asset
@@ -150,6 +165,10 @@ if ! tmux has-session -t "$SESSION" 2>/dev/null; then
 	start_in_pane "$cryptocurrency" service-cryptocurrency
 	start_in_pane "$candle" service-candle
 	start_in_pane "$portfolio" service-portfolio
+
+	# The frontend waits on nothing
+	tmux select-pane -t "$frontend" -T "frontend"
+	tmux send-keys -t "$frontend" "npm run dev -- --port $FRONTEND_PORT --strictPort" Enter
 
 	tmux select-pane -t "$health" -T "health"
 	tmux send-keys -t "$health" "'$SCRIPT' health" Enter
