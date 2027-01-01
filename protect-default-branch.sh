@@ -34,6 +34,7 @@ REPOS=(
 	yield-sync/governance
 	yield-sync/sdk
 	yield-sync/server
+	yield-sync/service-watchlist
 	yield-sync/specifications
 	yield-sync/utility
 	yield-sync/v1-emp
